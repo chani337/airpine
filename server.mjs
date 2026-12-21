@@ -32,8 +32,9 @@ const server = createServer((req, res) => {
 const wss = new WebSocketServer({ noServer: true, maxPayload: 2048, perMessageDeflate: false });
 server.on('upgrade', (req, socket, head) => {
   const { origin, host } = req.headers;
-  // Native clients may omit Origin. Browsers must be same-host or explicitly allowed.
-  if (origin !== undefined && !allowedOrigins.has(origin) &&
+  // Only the public Render deployment trusts this Pages origin by default.
+  const fromPages = host === 'airpine.onrender.com' && origin === 'https://chani337.github.io';
+  if (origin !== undefined && !fromPages && !allowedOrigins.has(origin) &&
       origin !== 'http://' + host && origin !== 'https://' + host) {
     return socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
   }

@@ -300,6 +300,7 @@ tr.me td{color:var(--hot)}
 #mp #mpServer{font:14px monospace}
 #mp #mpCode{font:700 22px SairaNum,monospace;letter-spacing:.2em;text-transform:uppercase}
 #mpStatus{font-size:14px;color:#ffae80;line-height:1.45;margin-top:10px;overflow-wrap:anywhere}
+#mpStatus a{color:inherit;font-weight:700}
 #mp .mpTicket{background:#0a0f1b;border:1px solid #ffffff29;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 15px;border-radius:5px;margin:10px 0}
 #mpRoomCode{font:bold clamp(23px,5vw,34px) monospace;letter-spacing:.12em;color:#ff8842;user-select:all}
 #mpCopy{font-size:13px;min-height:36px;padding:6px 10px}
@@ -3124,7 +3125,9 @@ const renderNameplates = (() => {
 const multiplayer = (() => {
   const dialog = $('mp'), local = me, liveries = [4,1,7,2,0,9,5,3];
   const peerCars = new Map(), buffers = new Map();
-  const defaultServer = /^https?:$/.test(location.protocol) ? location.origin : '';
+  const renderServer = 'https://airpine.onrender.com';
+  const onPages = location.origin==='https://chani337.github.io';
+  const defaultServer = onPages ? renderServer : (/^https?:$/.test(location.protocol) ? location.origin : '');
   const pauseText = $('pause').querySelector('p'), offlineText = pauseText.textContent;
   const status = text => $('mpStatus').textContent = text;
   const invited = location.hash.match(/^#room=([A-Z0-9]{6})$/i);
@@ -3183,6 +3186,14 @@ const multiplayer = (() => {
     disconnect();
     if(wasRacing)toMenu();
     openRoom(message);
+  }
+  function connectionFailed(message){
+    fail(message);
+    if(!onPages||endpoint!==renderServer)return;
+    const link=document.createElement('a');
+    link.href=renderServer+'/';
+    link.textContent='Render에서 게임 열기';
+    $('mpStatus').append(' ',link);
   }
   function refreshLobby(data){
     clearTimeout(timeout);
@@ -3338,16 +3349,19 @@ const multiplayer = (() => {
     }catch{
       $('mpOptions').open=true;return status('서버를 실행한 뒤 서버 주소에서 접속하세요.');
     }
+    const request={type:joining?'join':'create',name,code,laps:S.laps,night:cfg.night,tyre:cfg.tyre};
     try{localStorage.setItem('apexline.nickname',name)}catch{}
     disconnect();
     initAudio();
     let ws;
     try{ws=socket=new WebSocket(url)}catch{return fail('서버 주소를 확인하세요.')}
-    $('mpConnect').disabled=true;status('서버에 연결 중…');
-    timeout=setTimeout(()=>fail('연결 시간이 초과되었습니다.'),10000);
+    const coldStart=onPages&&endpoint===renderServer;
+    $('mpConnect').disabled=true;
+    status(coldStart?'서버에 연결 중… 서버가 절전 상태이면 1분 정도 걸릴 수 있습니다.':'서버에 연결 중…');
+    timeout=setTimeout(()=>connectionFailed('연결 시간이 초과되었습니다.'),coldStart?75000:10000);
     ws.onopen=()=>{
       if(socket!==ws)return;
-      send({type:joining?'join':'create',name,code,laps:S.laps,night:cfg.night,tyre:cfg.tyre});
+      send(request);
       const checkPing=()=>send({type:'ping',sent:performance.now()});
       checkPing();pingTimer=setInterval(checkPing,5000);
     };
@@ -3358,11 +3372,11 @@ const multiplayer = (() => {
       receive(data);
     };
     ws.onclose=()=>{
-      if(socket===ws)fail(room?'서버 연결이 끊겼습니다. 방에 다시 입장하세요.':'서버에 연결할 수 없습니다. 서버 실행 상태와 주소를 확인하세요.');
+      if(socket===ws)connectionFailed(room?'서버 연결이 끊겼습니다. 방에 다시 입장하세요.':'서버에 연결할 수 없습니다. 서버 실행 상태와 주소를 확인하세요.');
     };
   }
-  $('mpCreate').onclick=()=>setTab(false);
-  $('mpJoin').onclick=()=>setTab(true);
+  $('mpCreate').onclick=()=>{disconnect();setTab(false)};
+  $('mpJoin').onclick=()=>{disconnect();setTab(true)};
   $('mpOpen').onclick=()=>openRoom();
   $('mpForm').onsubmit=connect;
   $('mpStart').onclick=()=>{send({type:'start'});$('mpStart').disabled=true};
@@ -3370,7 +3384,8 @@ const multiplayer = (() => {
   dialog.addEventListener('close',()=>{if(!field)disconnect()});
   $('mpCopy').onclick=async()=>{
     const code=room.code,site=new URL(endpoint);
-    const invite=['localhost','127.0.0.1','[::1]'].includes(site.hostname)?code:endpoint+'/#room='+code;
+    const inviteBase=onPages&&endpoint===renderServer ? location.origin+location.pathname : endpoint+'/';
+    const invite=['localhost','127.0.0.1','[::1]'].includes(site.hostname)?code:inviteBase+'#room='+code;
     try{await navigator.clipboard.writeText(invite);status(invite===code?'방 코드를 복사했습니다.':'초대 링크를 복사했습니다.')}
     catch{window.prompt('아래 내용을 복사하세요.',invite)}
   };

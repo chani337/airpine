@@ -4,13 +4,15 @@ import { on, once } from 'node:events';
 import { createInterface } from 'node:readline';
 import { after, before, test } from 'node:test';
 import { setTimeout as wait } from 'node:timers/promises';
+import { WebSocket as WsClient } from 'ws';
 
+const pagesOrigin = 'https://chani337.github.io';
 let server, endpoint;
 before(async () => {
   // Ask the OS for a free port, so this can run alongside a live dev server.
   server = spawn(process.execPath, ['server.mjs'], {
     cwd: new URL('../', import.meta.url),
-    env: { ...process.env, PORT: '0', HOST: '127.0.0.1', ALLOWED_ORIGINS: '' },
+    env: { ...process.env, PORT: '0', HOST: '127.0.0.1', ALLOWED_ORIGINS: 'https://custom.example' },
     stdio: ['ignore', 'pipe', 'inherit'],
   });
   const lines = createInterface({ input: server.stdout });
@@ -85,6 +87,23 @@ async function pair(t) {
   assert.deepEqual(b.players[1], { id: b.id, name: 'Racer 2', slot: 1, tyre: 2 });
   return { host, guest, code, hostId, guestId: b.id };
 }
+
+test('Pages may connect only to the official Render host by default', { timeout: 5000 }, async t => {
+  // The native WebSocket client does not support setting the browser's Origin header.
+  function connect(origin, host = new URL(endpoint).host) {
+    const socket = new WsClient(endpoint, { origin, headers: { Host: host } });
+    t.after(() => socket.close());
+    return once(socket, 'open');
+  }
+  const render = 'airpine.onrender.com';
+  await connect(pagesOrigin, render);
+  await connect('https://' + render, render);
+  await connect('https://custom.example');
+  await connect('http://' + new URL(endpoint).host);
+  await assert.rejects(connect(pagesOrigin), /Unexpected server response: 403/);
+  await assert.rejects(connect('https://other.github.io', render), /Unexpected server response: 403/);
+  await assert.rejects(connect(pagesOrigin, render + '.example'), /Unexpected server response: 403/);
+});
 
 test('room validation, duplicate names, minimum grid and host permissions', { timeout: 5000 }, async t => {
   const driver = await client(t);
