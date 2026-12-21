@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Apex Line · 그랑프리</title>
+<link rel="icon" href="data:,">
 <!--
 The MIT License
 
@@ -257,7 +258,8 @@ tr.me td{color:var(--hot)}
     </h1>
     <div class="opt" id="optDiff" role="group" aria-label="난이도"><span>난이도</span><button data-v="0.76">쉬움</button><button data-v="0.9" aria-pressed="true">보통</button><button data-v="0.97">어려움</button></div>
     <div class="opt" id="optLaps" role="group" aria-label="랩 수"><span>랩 수</span><button data-v="1">1랩</button><button data-v="3" aria-pressed="true">3랩</button><button data-v="5">5랩</button></div>
-       <div class="choices">
+    <div class="choices">
+    <button id="mpOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-2a7 5 0 0 1 14 0v2M16 5a3.6 3.6 0 0 1 0 7m2 2q4 1 4 6"/></svg>멀티플레이</button>
     <button id="setupBtn"><svg viewBox="0 0 24 24"><path d="M3 6h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="6" r="2.7"/><circle cx="15" cy="17" r="2.7"/></svg>차량 설정 <span id="chosen" class="compound">M</span></button>
     <button id="qualify"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v3m0 9 3-4m3-2 2-2"/></svg>1랩 예선</button>
   </div>
@@ -271,6 +273,77 @@ tr.me td{color:var(--hot)}
     <div><strong>APEX CIRCUIT</strong><div><span id="distance">4.0 km</span><i></i>차량 12대</div></div>
   </div>
 </div>
+<style>
+#mpOpen{border-color:#ff873a99;background:linear-gradient(112deg,#512b20d9,#161e30d9);color:#ffb280}
+#mpOpen svg{color:#ff9652}
+#menu .choices{gap:clamp(5px,.6vw,10px)}
+#menu .choices button{gap:4px;font-size:clamp(13px,1vw,18px);white-space:nowrap;padding-inline:4px}
+@media (max-height:600px) and (orientation:landscape),(max-width:380px){
+ #menu .choices button{font-size:12px}
+ #menu .choices button:not(#mpOpen) svg{display:none}
+}
+#mp{width:min(460px,94vw);max-height:92dvh;padding:clamp(20px,3.5vw,32px);overflow:auto;overscroll-behavior:contain;color:#fafbff;border-radius:8px;background:linear-gradient(150deg,#202839,#0a0e16 68%);border-color:#526075;border-top-color:var(--hot)}
+#mp .kicker{color:#ff944e;margin:0 0 9px 2px;letter-spacing:.22em}
+#mp h2{font-size:clamp(26px,4.5vw,32px);margin-bottom:20px}
+#mpClose{position:absolute;right:18px;top:18px;width:36px;height:36px;min-height:36px;padding:0}
+#mp input{display:block;margin-top:7px;width:100%;min-height:46px;font:inherit;color:white;background:#090e18;border:1px solid #434d61;border-radius:4px;padding:10px 12px;user-select:text}
+#mp input:focus{outline:2px solid #ff843e;border-color:transparent}
+#mp label{display:block;margin:14px 0;font-weight:bold;font-size:14px;color:#e2e7f2}
+#mp .mpTabs{display:flex;gap:6px;padding:4px;background:#050910;border-radius:6px}
+#mp .mpTabs button{flex:1;background:none;border:0;min-height:38px;font-size:15px;color:#aab5ca}
+#mp .mpTabs button[aria-pressed=true]{background:#324056;color:white}
+#mp .mpMain{width:100%;padding:14px;background:linear-gradient(100deg,#ff8d37,#ff5e13);color:#150d05;border:none;font-size:17px;min-height:52px;font-weight:900;margin-top:15px}
+#mp button:disabled,#again:disabled{cursor:default;opacity:.65}
+#mp .mpMain:disabled{background:#28354b;color:#e7edfa}
+#mp small,#mp details{display:block;font-size:13px;line-height:1.6;color:#adb9cd;word-break:keep-all}
+#mp summary{cursor:pointer;margin-top:16px}
+#mp #mpServer{font:14px monospace}
+#mp #mpCode{font:700 22px SairaNum,monospace;letter-spacing:.2em;text-transform:uppercase}
+#mpStatus{font-size:14px;color:#ffae80;line-height:1.45;margin-top:10px;overflow-wrap:anywhere}
+#mp .mpTicket{background:#0a0f1b;border:1px solid #ffffff29;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 15px;border-radius:5px;margin:10px 0}
+#mpRoomCode{font:bold clamp(23px,5vw,34px) monospace;letter-spacing:.12em;color:#ff8842;user-select:all}
+#mpCopy{font-size:13px;min-height:36px;padding:6px 10px}
+#mpPeople{margin:10px 0 12px;padding:0;list-style:none}
+#mpPeople li{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid #ffffff1c}
+#mpPeople li:before{content:"";width:5px;height:19px;background:var(--team);transform:skew(-13deg)}
+#mpPeople strong{flex:1;overflow-wrap:anywhere}
+#mpPeople span{color:#ffad73;font-size:13px}
+#mpPeople small{color:white;font-size:12px;border:1px solid #ffffff50;padding:0 6px;border-radius:3px}
+#mpListTitle{display:flex;justify-content:space-between;margin-top:16px;border-bottom:1px solid #ffffff24;padding-bottom:8px;color:#aab7ce;font-size:14px}
+#mpPing{color:#5ee2b4}
+#board .name{text-overflow:ellipsis;overflow:hidden}
+#rTable td:nth-child(2){overflow-wrap:anywhere}
+</style>
+<dialog id="mp" class="card" aria-labelledby="mpTitle">
+  <button type="button" id="mpClose" class="iconBtn" aria-label="닫고 방 나가기"><svg viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19"/></svg></button>
+  <div class="kicker"><i></i>MULTIPLAYER</div>
+  <h2 id="mpTitle">친구와 레이스</h2>
+  <form id="mpForm">
+    <div class="mpTabs">
+      <button type="button" id="mpCreate" aria-pressed="true">방 만들기</button>
+      <button type="button" id="mpJoin" aria-pressed="false">코드로 참가</button>
+    </div>
+    <label>닉네임<input id="mpName" required maxlength="24" autocomplete="nickname" placeholder="한글·영문·숫자 등 1~12자"></label>
+    <label id="mpCodeField" hidden>방 코드<input id="mpCode" maxlength="6" placeholder="ABC123" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>
+    <small id="mpInfo"></small>
+    <details id="mpOptions">
+      <summary>서버 연결 설정</summary>
+      <label>멀티플레이 서버<input id="mpServer" type="url" spellcheck="false" placeholder="https://example.com"></label>
+      <small>친구와 같은 서버를 사용하세요. 로컬 파일로 열었다면 서버 실행 후 서버 주소에서 게임을 여세요.</small>
+    </details>
+    <button class="mpMain" type="submit" id="mpConnect">방 만들기</button>
+  </form>
+  <section id="mpLobby" hidden>
+    <small id="mpMeta"></small>
+    <div class="mpTicket"><strong id="mpRoomCode"></strong><button id="mpCopy">초대 링크 복사</button></div>
+    <small id="mpInvite"></small>
+    <div id="mpListTitle"><span id="mpCount"></span><span id="mpPing"></span></div>
+    <ol id="mpPeople"></ol>
+    <small>친구 차량은 충돌 없이 통과합니다. 경기 중 메뉴를 열어도 레이스 시간은 계속 흐릅니다.</small>
+    <button class="mpMain" id="mpStart">출발 대기</button>
+  </section>
+  <div id="mpStatus" role="status" aria-live="polite"></div>
+</dialog>
 <dialog class="card garage" id="garage">
   <form method="dialog">
     <div class="kicker"><i></i>RACE SETUP</div>
@@ -1266,7 +1339,7 @@ const cars = ROSTER.map((r, k) => {
   const mesh = makeCar(r.c, r.a, k); scene.add(mesh);
   return { k, name: r.name, color: r.c, me: !!r.me, mesh, x: 0, z: 0, h: 0, vx: 0, vz: 0, speed: 0, steer: 0, idx: 0, lat: 0, along: 0, prog: 0, lapMax: -1, finish: null, skill: 1, off: 0, offT: 0, base: 0, spin: 0, bestLap: null };
 });
-const me = cars.find(c => c.me);
+let me = cars.find(c => c.me);
 
 function placeCar(c, i, lat) {
   c.idx = i; c.x = PX[i] + NX[i] * lat; c.z = PZ[i] + NZ[i] * lat; c.h = Math.atan2(TX[i], TZ[i]);
@@ -1297,7 +1370,7 @@ const cfg={motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,mirror
 const zones=[{detect:3500,start:3580,end:355},{detect:1840,start:1920,end:2440}];
 const PILOT_GRID=6;
 const sectorGates=[1330,2650,LEN];
-const activeCars=()=>S.quali?[me]:cars;
+const activeCars=()=>multiplayer.field||(S.quali?[me]:cars);
 const circular=(d)=>((d+LEN*1.5)%LEN)-LEN*.5;
 const metres=c=>((c.idx+c.along)*DS+LEN)%LEN;
 const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
@@ -1306,6 +1379,7 @@ function setTyre(c,id) {
   c.mesh.userData.band.color.set(compounds[id].color);
 }
 function gridRank(c){
+  if(multiplayer.field)return Math.max(0,multiplayer.field.indexOf(c));
   if(c.me)return S.grid;
   const rank=c.k-(c.k>me.k?1:0);
   return rank+(rank>=S.grid?1:0);
@@ -1369,7 +1443,7 @@ function systems(c,dt) {
   c.zone=zones.findIndex(z=>z.start>z.end?d>z.start||d<z.end:d>z.start&&d<z.end);
   c.draft=0;
   if(!S.quali&&v>22){
-    for(const o of cars){
+    for(const o of activeCars()){
       if(o===c||o.pit||o.finish!=null)continue;
       const gap=circular(metres(o)-d);
       if(gap>3.8&&gap<47)c.draft=Math.max(c.draft,(1-gap/47)*clamp(1-Math.abs(o.lat-c.lat)/3,0,1));
@@ -1461,6 +1535,7 @@ function targetSpeed(c){
 const keys = {};
 const KEYMAP = { KeyX:'reverse', Space:'boost', ArrowUp: 'gas', KeyW: 'gas', ArrowDown: 'brake', KeyS: 'brake', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
 addEventListener('keydown', e => {
+  if($('mp').open)return;
   if(KEYMAP[e.code]&&!S.paused&&(S.mode==='race'||S.mode==='countdown')){keys[KEYMAP[e.code]]=1;e.preventDefault()}
   if (e.repeat) return;
   if(e.code==='KeyB')requestPit();
@@ -1474,7 +1549,7 @@ addEventListener('keydown', e => {
   if ((e.code === 'KeyP' || e.code === 'Escape') && (S.mode === 'race' || S.mode === 'countdown')) setPause(!S.paused);
 });
 addEventListener('keyup', e => { if (KEYMAP[e.code]) keys[KEYMAP[e.code]] = 0; });
-addEventListener('blur', () => { for (const k in keys) keys[k] = 0; if (S.mode === 'race' || S.mode === 'countdown') setPause(true); });
+addEventListener('blur', () => { for (const k in keys) keys[k] = 0; if (!multiplayer.field && (S.mode === 'race' || S.mode === 'countdown')) setPause(true); });
 document.querySelectorAll('#touch button[data-k]').forEach(b => {
   const k = b.dataset.k;
   b.addEventListener('pointerdown', e => { e.preventDefault(); keys[k] = 1; if (k==='boost')keys.touchBoost=1; b.setPointerCapture?.(e.pointerId); });
@@ -1627,11 +1702,11 @@ function lapCheck(c) {
   S.lastLap=lapT;S.split=0;S.sectorAt=S.raceT;S.sectors=[];
   const isRec = !c.penalty && (BEST.lap == null || lapT < BEST.lap);
   if (isRec) { BEST.lap = lapT; try { localStorage.setItem('apexline.best', JSON.stringify(BEST)); } catch (e) {} }
-  if (c.finish != null) { S.mode = 'done'; S.finishedAt = S.t; toast(S.quali?'예선 종료':'체커기!',fmt(c.finish), 2500); }
+  if (c.finish != null) { S.mode = 'done'; S.finishedAt = S.t; if(multiplayer.field)multiplayer.transmit(true); toast(S.quali?'예선 종료':'체커기!',fmt(c.finish), 2500); }
   else toast(fmt(lapT), L + 1 === S.laps ? '파이널 랩' : `LAP ${L + 1}/${S.laps}`, 1800, isRec ? 'best' : '');
 }
 function standings() {
-  return [...cars].sort((a, b) => {
+  return [...(multiplayer.field||cars)].sort((a, b) => {
     if (a.finish != null && b.finish != null) return a.finish - b.finish;
     if (a.finish != null) return -1; if (b.finish != null) return 1;
     return progress(b) - progress(a);
@@ -1766,7 +1841,7 @@ function updateAudio(rpm,load){
   const co=Math.cos(me.h),sn=Math.sin(me.h);
   for(const {side,pan,volume,voice} of traffic){
     let dist=44,nearest=null,approach=0,x=0;
-    if(!S.quali)for(const c of cars){
+    if(!S.quali)for(const c of activeCars()){
       if(c===me)continue;
       const dx=c.x-me.x,dz=c.z-me.z,across=dz*sn-dx*co;
       if((across<0?-1:1)!==side)continue;
@@ -1849,8 +1924,8 @@ function drawMap() {
     mg.stroke();
   }
   mg.strokeStyle = '#fff'; mg.lineWidth = 4; mg.beginPath(); mg.moveTo(mx(PX[0] + NX[0] * 10), mz(PZ[0] + NZ[0] * 10)); mg.lineTo(mx(PX[0] - NX[0] * 10), mz(PZ[0] - NZ[0] * 10)); mg.stroke();
-  for (const c of cars) { if (c.me||S.quali) continue; mg.fillStyle = c.color; mg.beginPath(); mg.arc(mx(c.x), mz(c.z), 8, 0, 7); mg.fill(); mg.strokeStyle = '#000'; mg.lineWidth = 2; mg.stroke(); }
-  mg.fillStyle = '#ff5a1f'; mg.strokeStyle = '#fff'; mg.lineWidth = 3; mg.beginPath(); mg.arc(mx(me.x), mz(me.z), 11, 0, 7); mg.fill(); mg.stroke();
+  for (const c of activeCars()) { if (c.me||S.quali) continue; mg.fillStyle = c.color; mg.beginPath(); mg.arc(mx(c.x), mz(c.z), 8, 0, 7); mg.fill(); mg.strokeStyle = '#000'; mg.lineWidth = 2; mg.stroke(); }
+  mg.fillStyle = me.color; mg.strokeStyle = '#fff'; mg.lineWidth = 3; mg.beginPath(); mg.arc(mx(me.x), mz(me.z), 11, 0, 7); mg.fill(); mg.stroke();
 }
 let boardT = 0;
 // The markers are anchored in track coordinates. Only a short window ahead is drawn.
@@ -2266,7 +2341,7 @@ function distantCar(c){
   const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({vertexColors:true}));
   m.visible=false;scene.add(m);return m;
 }
-for(const c of cars)if(!c.me)c.far=distantCar(c);
+for(const c of cars)c.far=distantCar(c);
 
 // Timing is sampled as cars pass the same point, independent of their current speeds.
 const lapTrace=new Float32Array(N),reference=new Float32Array(N);
@@ -2368,7 +2443,7 @@ function displayGP(gear,rpm){
   }
   let left=false,right=false;
   if(!S.quali&&!me.pit&&S.mode==='race'){
-    for(const c of cars){
+    for(const c of activeCars()){
       if(c.me||c.pit||Math.abs(circular(metres(me)-metres(c)))>6.5||Math.abs(c.lat-me.lat)>5.8)continue;
       if(c.lat>me.lat)left=true;else right=true;
     }
@@ -2376,6 +2451,9 @@ function displayGP(gear,rpm){
   $('radarL').hidden=!left;$('radarR').hidden=!right;
 }
 
+function safeName(c) {
+  return c.name.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+}
 function updateHUD(dt, rpm, gear) {
   displayGP(gear,rpm);
   const st = standings(), pos = st.indexOf(me) + 1;
@@ -2397,7 +2475,7 @@ function updateHUD(dt, rpm, gear) {
   if (boardT <= 0) {
     boardT = 0.25;
     const lead = st[0], lp = progress(lead);
-    const first=clamp(pos-3,0,cars.length-5);
+    const first=clamp(pos-3,0,Math.max(0,st.length-5));
     $('board').innerHTML = S.quali?'<div>폴 포지션 목표 <b class="gap">'+fmt(S.diff===.76?65.8:S.diff===.9?58.55:56.25)+'</b></div>':st.slice(first,first+5).map((c, n) => {
       const i=first+n;
       let gap = '';
@@ -2409,7 +2487,7 @@ function updateHUD(dt, rpm, gear) {
         const station=c.idx,at=lead.stamps[station];
         if(at>=0&&progress(lead)-progress(c)<N&&S.raceT>=at)gap='+'+(S.raceT-at).toFixed(2);
       }
-      return `<div class="${c.me ? 'me' : ''}"><span class="num">${i + 1}</span><i style="background:${c.color}"></i><span class="name">${c.me?"YOU":c.name}</span><span class="compound" style="--c:${compounds[c.tyre].color}">${compounds[c.tyre].code}</span><span class="gap">${c.pit?"PIT":gap}</span></div>`;
+      return `<div class="${c.me ? 'me' : ''}"><span class="num">${i + 1}</span><i style="background:${c.color}"></i><span class="name">${c.me&&!multiplayer.field?"YOU":safeName(c)}</span><span class="compound" style="--c:${compounds[c.tyre].color}">${compounds[c.tyre].code}</span><span class="gap">${c.pit?"PIT":gap}</span></div>`;
     }).join('');
     drawMap();
   }
@@ -2434,14 +2512,15 @@ function start(quali=false) {
   if(software){$('tick').textContent=S.quali?'호환 모드 · 플라잉 랩 준비':'호환 모드 · 신호가 꺼지면 가속하세요';}
   try { canvas.focus(); } catch (e) {}
 }
-function toMenu() {
+function toMenu(keepRoom=false) {
+  if(keepRoom!==true)multiplayer.leave();
   S.mode = 'menu'; S.paused = false; updateAudio(4000,0); $('hud').hidden = true; $('touch').hidden = true; $('pause').hidden = true; $('result').hidden = true; $('menu').hidden = false; showRec();
   S.quali=false; resetRace(); S.mode = 'menu';
 }
 function setPause(p) { if(p)for(const k in keys)keys[k]=0; S.paused = p; $('touch').hidden = p || !matchMedia('(pointer:coarse)').matches; updateAudio(4000,0); $('pause').hidden = !p; if (!p) last = performance.now(); }
 $('cameraBtn').onclick = () => { S.cam = (S.cam+1)%3; };
 $('pauseBtn').onclick = () => { if (S.mode==='race'||S.mode==='countdown') setPause(true); };
-$('go').onclick = start; $('again').onclick = start; $('toMenu').onclick = toMenu; $('quit').onclick = toMenu; $('resume').onclick = () => setPause(false);
+$('go').onclick = start; $('again').onclick = () => multiplayer.field?multiplayer.rematch():start(); $('toMenu').onclick = toMenu; $('quit').onclick = toMenu; $('resume').onclick = () => setPause(false);
 function tyreBadge(node,id){
   node.style.setProperty('--c',compounds[id].color);node.textContent=compounds[id].code;
 }
@@ -2475,16 +2554,17 @@ function showResult(){
   const qual=S.quali,ranking=qual?qualifyingGrid():standings().map(c=>({c,time:c.finish}));
   const pos=ranking.findIndex(r=>r.c===me)+1;
   $('resultTag').textContent=qual?'QUALIFYING':pos===1?'RACE WINNER':pos<=3?'PODIUM':'RACE RESULT';
-  $('rTitle').innerHTML='P'+pos+'<span> / 12</span>';
+  $('rTitle').innerHTML='P'+pos+'<span> / '+ranking.length+'</span>';
   const change=S.grid+1-pos;
   $('rSub').textContent=(qual?'예선 '+fmt(me.finish)+' · 결승 P'+pos+' 출발':'총 '+fmt(me.finish)+' · 최고 랩 '+fmt(me.bestLap))+(me.penalty?' · +'+me.penalty+'초 포함':'');
   $('raceStats').textContent=qual?'결승 타이어 · '+compounds[cfg.tyre].name:'순위 변화 '+(change>0?'+':'')+change+'   /   피트 '+me.stops+'회   /   '+S.laps+'랩';
   const lead=ranking[0].time;
   $('rTable').innerHTML=ranking.map(({c,time},i)=>{
     const label=time===null?'주행 중':i===0||lead===null?fmt(time):'+'+(time-lead).toFixed(3);
-    return '<tr class="'+(c.me?'me':'')+'"><td>'+(i+1)+'</td><td><i style="background:'+c.color+'"></i>'+c.name+'</td><td>'+label+'</td></tr>';
+    return '<tr class="'+(c.me?'me':'')+'"><td>'+(i+1)+'</td><td><i style="background:'+c.color+'"></i>'+safeName(c)+'</td><td>'+label+'</td></tr>';
   }).join('');
   $('again').textContent=qual?'결승 레이스 시작':'다시 레이스';
+  if(multiplayer.field)multiplayer.result();
   $('retry').hidden=!qual;$('touch').hidden=true;$('hud').hidden=true;$('result').hidden=false;
   updateAudio(4000,0);setupMenu();
   requestAnimationFrame(()=>{const t=$('rTable').querySelector('.me');t?.scrollIntoView({block:'nearest'})});
@@ -2518,6 +2598,7 @@ function update(dt){
   const field=activeCars();
   S.raceT+=dt;
   for(const c of field){
+    if(multiplayer.field&&!c.me)continue;
     const old=metres(c);
     if(c.pit)runPit(c,dt);
     else if(c.me)stepPlayer(c,dt,S.mode==='race');
@@ -2528,10 +2609,10 @@ function update(dt){
     if(!c.pit&&c.box!==null&&c.lapMax>=0&&c.lapMax<S.laps-1&&nearGate(old,metres(c),LEN-250))beginPit(c);
     if(!c.pit)detect(c,old);
   }
-  if(!S.quali)collide();
+  if(!S.quali&&!multiplayer.field)collide();
   captureTimes(field);splits();raceRules(dt);
-  for(const c of field)lapCheck(c);
-  if(S.mode==='done'&&S.t-S.finishedAt>1.9+(S.quali?0:me.penalty)&&$('result').hidden)showResult();
+  if(multiplayer.field)lapCheck(me);else for(const c of field)lapCheck(c);
+  if(S.mode==='done'&&S.t-S.finishedAt>1.9+(S.quali||multiplayer.field?0:me.penalty)&&$('result').hidden)showResult();
 }
 
 // A small persistent pool of hot skid-block fragments, with gravity and one bounce.
@@ -2860,7 +2941,7 @@ function cpuFrame(rpm,mirror=false){
 
 
 function render(dt) {
-  for (const c of cars) {
+  for (const c of activeCars()) {
     const m = c.mesh; m.position.set(c.x, 0, c.z); m.rotation.y = c.h;
     m.userData.light.emissiveIntensity = c.braking ? 4.2 : 1.25;
     m.userData.flap.rotation.x+=((c.drs?-1.21:0)-m.userData.flap.rotation.x)*Math.min(1,dt*14);
@@ -2869,8 +2950,8 @@ function render(dt) {
     for (const p of m.userData.pivots) p.rotation.y = -c.steer * 0.35;
   }
   updateCamera(dt);
-  for (const c of cars) {
-    if (c.me) continue;
+  for (const c of activeCars()) {
+    if (c.me||multiplayer.field&&!multiplayer.peers.includes(c)) continue;
     const d2=(c.x-me.x)**2+(c.z-me.z)**2;
     c.mesh.visible=!S.quali&&d2<72*72;
     c.far.visible=!S.quali&&!c.mesh.visible&&d2<470*470;
@@ -2910,10 +2991,15 @@ function frame(now) {
   requestAnimationFrame(frame);
   let dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (S.mode === 'menu' || S.paused || !$('result').hidden) return;
+  if(multiplayer.field)multiplayer.sync(performance.now(),dt+acc);
   acc += dt; let n = 0;
   while (acc >= STEP && n < 12) { update(STEP); acc -= STEP; n++; }
   if (n === 12) acc = 0;
-  if ($('result').hidden) render(dt);
+  if ($('result').hidden) {
+    if(multiplayer.field)multiplayer.transmit();
+    render(dt);
+    if(multiplayer.field)renderNameplates(multiplayer.peers);
+  }
 }
 let gridFrame = "";
 function resize() { const w = Math.max(1,innerWidth), h = Math.max(1,innerHeight);
@@ -2929,9 +3015,380 @@ function boot(d) {
   S.quali=false; resetRace(); S.mode = 'menu';
   requestAnimationFrame(frame);
 }
+// Multiplayer labels sit beneath the instruments and share their HUD visibility.
+const renderNameplates = (() => {
+  const hud = $('hud'), layer = document.createElement('div');
+  layer.id = 'peerLabels';
+  layer.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none;contain:strict';
+  layer.hidden = true;
+  hud.prepend(layer);
+  const tags = new Map(), probe = document.createElement('canvas').getContext('2d');
+  const pos = new THREE.Vector3(), font = 'Arial,"Noto Sans KR",sans-serif';
+  const blocked = () => S.mode === 'menu' || S.paused || !$('result').hidden || !$('pause').hidden;
+  // The game suspends rendering on these transitions, so also clear synchronously with the dialogs.
+  const onModal = new MutationObserver(() => { if (blocked() || hud.hidden) layer.hidden = true; });
+  for (const node of [hud, $('result'), $('pause')]) onModal.observe(node, {attributes:true,attributeFilter:['hidden']});
+
+  function createTag() {
+    const node = document.createElement('div'), text = document.createElement('span');
+    const stem = document.createElement('span'), tip = document.createElement('span');
+    node.style.cssText = 'position:absolute;top:0;left:0;background:linear-gradient(105deg,#080d17f5,#132034e8);border:1px solid #ffffff54;border-left:4px solid var(--team);box-shadow:0 2px 6px #0006;border-radius:3px;color:#fff;text-align:center;padding:0 7px 0 5px;box-sizing:border-box;will-change:transform';
+    text.style.cssText = 'display:block;overflow:hidden;white-space:pre;text-overflow:ellipsis;text-transform:none;letter-spacing:0';
+    text.dir = 'auto';
+    stem.style.cssText = 'position:absolute;top:100%;width:1px;background:#fffd;box-shadow:0 1px 2px #0009';
+    tip.style.cssText = 'position:absolute;bottom:-4px;left:-4px;border:solid transparent;border-width:5px 4.5px 0;border-top-color:white;filter:drop-shadow(0 1px 1px #0009)';
+    stem.append(tip); node.append(stem,text); layer.append(node);
+    return {node,text,stem};
+  }
+
+  function projection(w,h) {
+    if (!software) return c => {
+      pos.set(c.x,1.25,c.z).applyMatrix4(camera.matrixWorldInverse);
+      const depth = -pos.z;
+      if (depth < .8 || depth > 220) return;
+      pos.applyMatrix4(camera.projectionMatrix);
+      return {x:(pos.x+1)*w*.5,y:(1-pos.y)*h*.5,depth};
+    };
+    // Match cpuFrame's sprite coordinates, including its near-field perspective correction.
+    const back = !!keys.reverse, chase = S.cam===0 && !back, cockpit = S.cam===2 && !back;
+    const height = back?1.4:chase?2.95:cockpit?1.08:1.71, retreat = back?-2.5:chase?8.4:0;
+    const sn = Math.sin(me.h), cs = Math.cos(me.h), dir = back?-1:1;
+    const scale = Math.min(paper.height*.83,paper.width*.91)*(1-(cfg.motion?.0011:0)*Math.abs(me.speed));
+    const horizon = h*(chase?.397:cockpit?.478:.445);
+    return c => {
+      const dx = c.x-me.x, dz = c.z-me.z, depth = dir*(sn*dx+cs*dz+retreat);
+      if (depth < .8 || depth > 220) return;
+      const x = w*(.5+dir*(sn*dz-cs*dx)*scale/depth/paper.width);
+      const y = horizon+(height-1.39)*scale/Math.max(1.6,depth-1.16)*h/paper.height;
+      return {x,y,depth};
+    };
+  }
+
+  return function renderNameplates(peers) {
+    if (!peers.length) {
+      if (tags.size) { layer.replaceChildren(); tags.clear(); }
+      layer.hidden = true;
+      return;
+    }
+    if (blocked() || hud.hidden) { layer.hidden = true; return; }
+    const w = innerWidth, h = innerHeight, project = projection(w,h), candidates = [], placed = [];
+    const size = Math.round(clamp(Math.min(w/76,h/43),11,16)), line = size+8;
+    const style = '700 '+size+'px/'+(line-2)+'px '+font;
+    const cap = Math.min(235,Math.max(94,w*.3));
+    for (const tag of tags.values()) tag.active = false;
+    for (const car of peers) {
+      if (car.me || !car.name || !Number.isFinite(car.x) || !Number.isFinite(car.z)) continue;
+      const point = project(car);
+      if (!point || point.x < 0 || point.x > w || point.y > h || point.y < line+10) continue;
+      candidates.push({...point,car});
+    }
+    candidates.sort((a,b) => a.depth-b.depth || a.car.k-b.car.k);
+    for (const {car,x,y,depth} of candidates) {
+      let tag = tags.get(car.k);
+      if (!tag) { tag = createTag(); tags.set(car.k,tag); }
+      const {node,text,stem} = tag;
+      if (tag.name !== car.name || tag.style !== style || cap !== tag.cap) {
+        tag.name = car.name; tag.style = style; tag.cap = cap;
+        text.textContent = String(car.name).replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,'');
+        text.style.font = style;
+        probe.font = '700 '+size+'px '+font;
+        tag.width = Math.min(cap,Math.max(42,22+Math.ceil(probe.measureText(text.textContent).width)));
+        node.style.width = tag.width+'px';
+      }
+      const color = /^#[a-f\d]{6}$/i.test(car.color) ? car.color : '#ff731e';
+      if (tag.color !== color) { node.style.setProperty('--team',color); tag.color=color; }
+      const left = clamp(x-tag.width/2,4,w-tag.width-4), right = left+tag.width;
+      // Keep the leader directly above the projected car even at the viewport edge.
+      const anchor = Math.min(x,left+tag.width-6), bottom = y-10;
+      let top = bottom-line;
+      for (const other of placed) {
+        if (right+4 > other.left && left < other.right+4 && top+line+4 > other.top && top < other.top+line+4)
+          top = other.top-line-4;
+      }
+      if (top < 6 || bottom-top > Math.min(h*.24,line*5)) continue;
+      placed.push({left,right,top}); placed.sort((a,b)=>b.top-a.top);
+      node.style.transform = 'translate3d('+left.toFixed(2)+'px,'+top.toFixed(2)+'px,0)';
+      node.style.opacity = String(clamp((220-depth)/60,0,1));
+      stem.style.left = Math.max(2,anchor-left-4)+'px';
+      stem.style.height = Math.round(y-top-line-4)+'px';
+      node.style.zIndex = String(220-Math.floor(depth));
+      tag.active = true;
+    }
+    for (const [id,tag] of tags) if (!tag.active) { tag.node.remove(); tags.delete(id); }
+    layer.hidden = !tags.size;
+  };
+})();
+
+// Multiplayer uses the original cars and physics. Only the local car is simulated.
+// The roster index stays the same on every machine, including in the 2D sprite sheet.
+const multiplayer = (() => {
+  const dialog = $('mp'), local = me, liveries = [4,1,7,2,0,9,5,3];
+  const peerCars = new Map(), buffers = new Map();
+  const defaultServer = /^https?:$/.test(location.protocol) ? location.origin : '';
+  const pauseText = $('pause').querySelector('p'), offlineText = pauseText.textContent;
+  const status = text => $('mpStatus').textContent = text;
+  const invited = location.hash.match(/^#room=([A-Z0-9]{6})$/i);
+  let joining = false, socket, room, saved, field, peers, timeout, pingTimer, deadline;
+  let ping = 0, lastSent = 0, endpoint, confirmed = false;
+  const send = data => {
+    if(socket?.readyState===WebSocket.OPEN)socket.send(JSON.stringify(data));
+  };
+  function setTab(join){
+    joining = join;
+    $('mpJoin').setAttribute('aria-pressed',String(join));
+    $('mpCreate').setAttribute('aria-pressed',String(!join));
+    $('mpCodeField').hidden=!join;
+    $('mpCode').required=join;
+    $('mpConnect').textContent=join?'참가하기':'방 만들기';
+    $('mpInfo').textContent=join?'친구의 방 코드 6자리를 입력하세요. 랩 수와 경기 시간은 방장의 설정을 따릅니다.':
+      'APEX CIRCUIT  ·  '+S.laps+'랩  ·  '+(cfg.night?'야간':'석양')+'  ·  2~8인  ·  '+compounds[cfg.tyre].name+' 출발';
+    status('');
+  }
+  function openRoom(message=''){
+    $('mpLobby').hidden=true;
+    $('mpForm').hidden=false;
+    $('mpConnect').disabled=false;
+    setTab(joining);
+    if(!dialog.open)dialog.showModal();
+    if(!defaultServer)$('mpOptions').open=true;
+    status(message);
+    $('mpName').focus();
+  }
+  function disconnect(){
+    clearInterval(pingTimer); clearTimeout(timeout);
+    const old=socket;
+    socket=room=null;ping=0;
+    if(old)old.close();
+    $('mpConnect').disabled=false;
+  }
+  function restore(){
+    if(!field)return;
+    field=peers=null;
+    peerCars.clear();buffers.clear();renderNameplates([]);
+    me=local;
+    for(const c of cars){
+      c.me=c===me;c.name=ROSTER[c.k].name;c.far.visible=false;
+      c.mesh.userData.driver.visible=true;
+    }
+    S.laps=saved.laps;S.grid=saved.grid;S.cam=saved.cam;
+    setupMenu();
+    if(cfg.night!==saved.night)setLighting(saved.night);
+    pauseText.textContent=offlineText;
+    $('tl').querySelector('.of').textContent='/12';
+    $('again').disabled=false;
+    gridFrame='';
+  }
+  function fail(message){
+    const wasRacing=!!field;
+    disconnect();
+    if(wasRacing)toMenu();
+    openRoom(message);
+  }
+  function refreshLobby(data){
+    clearTimeout(timeout);
+    if(field){restore();toMenu(true)}
+    room=data;
+    if(!dialog.open)dialog.showModal();
+    $('mpLobby').hidden=false;$('mpForm').hidden=true;
+    $('mpRoomCode').textContent=data.code;
+    $('mpMeta').textContent='APEX CIRCUIT  ·  '+room.laps+'랩  ·  '+(room.night?'야간':'석양');
+    const localOnly=['localhost','127.0.0.1','[::1]'].includes(new URL(endpoint).hostname);
+    $('mpCopy').textContent=localOnly?'코드 복사':'초대 링크 복사';
+    $('mpInvite').textContent=localOnly?'같은 Wi-Fi의 친구에게 서버 PC의 내부 IP 주소와 방 코드를 알려주세요.':'초대 링크를 보내거나 같은 서버에서 위 코드를 입력하세요.';
+    $('mpCount').textContent='참가자  '+data.players.length+' / 8';
+    $('mpPeople').replaceChildren();
+    for(const p of room.players){
+      const row=document.createElement('li'),name=document.createElement('strong');
+      row.style.setProperty('--team',ROSTER[liveries[p.slot]].c);
+      name.textContent=p.name+(p.id===room.id?' (나)':'');row.append(name);
+      if(p.id===room.host){
+        const host=document.createElement('span');host.textContent='방장';row.append(host);
+      }
+      const rubber=document.createElement('small');
+      rubber.textContent=compounds[p.tyre].code;rubber.style.color=compounds[p.tyre].color;
+      row.append(rubber);$('mpPeople').append(row);
+    }
+    const host=room.host===room.id;
+    $('mpStart').disabled=!host||room.players.length<2;
+    $('mpStart').textContent=!host?'방장의 출발 신호를 기다리는 중':room.players.length<2?'친구를 기다리는 중':'함께 레이스 시작';
+    status('');
+  }
+  function begin(data){
+    const untilStart=Math.max(0,data.at-data.now-Math.min(500,ping/2));
+    deadline=performance.now()+untilStart;
+    saved={laps:S.laps,grid:S.grid,cam:S.cam,night:cfg.night};
+    S.laps=room.laps;
+    if(cfg.night!==room.night)setLighting(room.night);
+    for(const c of cars){c.me=false;c.mesh.userData.driver.visible=true}
+    field=data.players.map((p,i)=>{
+      const c=cars[liveries[p.slot]];
+      c.name=p.name;c.me=p.id===room.id;
+      if(c.me){me=c;S.grid=i}
+      peerCars.set(p.id,c);buffers.set(c,[]);
+      return c;
+    });
+    peers=field.filter(c=>!c.me);
+    // Chase view keeps the neighbouring grid position in frame.
+    S.cam=0;
+    confirmed=false;lastSent=0;
+    dialog.close();start(false);
+    for(const c of cars){
+      c.mesh.visible=field.includes(c);c.far.visible=false;
+    }
+    field.forEach((c,i)=>setTyre(c,data.players[i].tyre));
+    pauseText.textContent='다른 참가자는 계속 주행합니다. 시간도 계속 흐릅니다.';
+    $('tl').querySelector('.of').textContent='/'+field.length;
+    S.lightsOut=5.5;
+    $('tick').textContent='친구와 레이스  ·  '+room.code+'  ·  '+field.length+'명';
+  }
+  function applyState(c,a,b,t){
+    const lerp=(x,y)=>x+(y-x)*t;
+    const old=metres(c);
+    c.x=lerp(a.x,b.x);c.z=lerp(a.z,b.z);
+    c.h=a.h+wrapA(b.h-a.h)*t;
+    c.steer=lerp(a.steer,b.steer);c.speed=lerp(a.speed,b.speed);
+    c.braking=b.braking;c.drs=b.drs;c.boost=b.boost;c.pit=b.pit;
+    c.penalty=b.penalty;c.bestLap=b.bestLap;
+    if(c.tyre!==b.tyre)setTyre(c,b.tyre);
+    const p=lerp(a.prog,b.prog);
+    c.prog=Math.round(p);c.along=p-c.prog;c.idx=((c.prog%N)+N)%N;
+    c.lat=(c.x-PX[c.idx])*NX[c.idx]+(c.z-PZ[c.idx])*NZ[c.idx];
+    c.lapMax=Math.max(c.lapMax,Math.floor(p/N));
+    if(!c.pit)detect(c,old);
+  }
+  function sync(now,pendingTime){
+    if(!field)return;
+    // The fixed physics steps below advance the clock by pendingTime.
+    const clock=(now-deadline)/1000-pendingTime;
+    // A busy tab may skip a light. Never postpone the common start for that client.
+    if(S.mode==='countdown')S.t=Math.max(0,S.lightsOut+Math.min(0,clock));
+    else if(S.mode==='race')S.raceT=Math.max(0,clock);
+    const at=now-100;
+    for(const c of peers){
+      const q=buffers.get(c);
+      while(q.length>1&&q[1].received<=at)q.shift();
+      if(!q.length)continue;
+      const a=q[0],b=q[1]||a;
+      const t=a===b?1:clamp((at-a.received)/Math.max(1,b.received-a.received),0,1);
+      applyState(c,a,b,t);
+    }
+  }
+  function transmit(force=false){
+    const now=performance.now();
+    if(!field||(!force&&(S.mode!=='race'||now-lastSent<49||socket.bufferedAmount>16384)))return;
+    lastSent=now;
+    send({type:'state',x:me.x,z:me.z,h:wrapA(me.h),speed:me.speed,steer:me.steer,
+      braking:!!me.braking,drs:!!me.drs,boost:!!me.boost,tyre:me.tyre,pit:!!me.pit,
+      prog:progress(me),penalty:me.penalty,bestLap:me.bestLap});
+    if(force)send({type:'finish',penalty:me.penalty,bestLap:me.bestLap});
+  }
+  function result(){
+    const host=room.id===room.host,complete=confirmed&&field.every(c=>c.finish!==null);
+    $('again').disabled=!host||!complete;
+    $('again').textContent=!complete?'다른 참가자 완주 대기':host?'같은 방에서 다시 준비':'방장의 재경기 대기';
+    if(!complete)$('resultTag').textContent='LIVE RESULTS';
+  }
+  function receive(msg){
+    if(msg.type==='pong'){
+      ping=Math.max(0,Math.round(performance.now()-msg.sent));$('mpPing').textContent=ping+' ms';return;
+    }
+    if(msg.type==='error'){
+      if(!room)return fail(msg.message);
+      if(field)call(msg.message);else{status(msg.message);$('mpStart').disabled=false}
+      return;
+    }
+    if(msg.type==='room')return refreshLobby(msg);
+    if(msg.type==='start'&&room&&!field)return begin(msg);
+    if(!field)return;
+    const c=peerCars.get(msg.id);
+    if(!c)return;
+    if(msg.type==='state'&&!c.me&&c.finish===null){
+      const q=buffers.get(c);q.push({...msg,received:performance.now()});
+      if(q.length>10)q.shift();
+    }else if(msg.type==='finish'){
+      const q=buffers.get(c);
+      if(q.length){applyState(c,q.at(-1),q.at(-1),1);q.length=0}
+      c.finish=msg.time;c.penalty=msg.penalty;c.bestLap=msg.bestLap;
+      if(c.me)confirmed=true;else call(c.name+' 완주  ·  '+fmt(c.finish));
+      if(!$('result').hidden)showResult();
+    }else if(msg.type==='left'){
+      room.host=msg.host;
+      if(c.finish===null)field=field.filter(car=>car!==c);
+      peers=peers.filter(car=>car!==c);
+      buffers.delete(c);peerCars.delete(msg.id);
+      c.mesh.visible=c.far.visible=false;gridFrame='';boardT=0;
+      $('tl').querySelector('.of').textContent='/'+field.length;
+      call(c.name+' 퇴장');
+      if(!$('result').hidden)showResult();
+    }
+  }
+  function connect(e){
+    e.preventDefault();
+    const name=$('mpName').value.normalize('NFC').trim(),code=$('mpCode').value.trim().toUpperCase();
+    if(!/^[\p{L}\p{N}\p{M} _-]{1,12}$/u.test(name)||!/[\p{L}\p{N}]/u.test(name))return status('닉네임은 문자나 숫자를 포함한 1~12자로 입력하세요.');
+    if(joining&&!/^[A-Z0-9]{6}$/.test(code))return status('방 코드 6자리를 확인하세요.');
+    let url;
+    try{
+      url=new URL($('mpServer').value.trim()||defaultServer);
+      if(!['http:','https:','ws:','wss:'].includes(url.protocol)||url.username||url.password)throw Error();
+      const secure=['https:','wss:'].includes(url.protocol);
+      if(!secure&&location.protocol==='https:')return status('HTTPS 페이지에서는 HTTPS 또는 WSS 서버가 필요합니다.');
+      endpoint=(secure?'https://':'http://')+url.host;
+      url=new URL('/race',endpoint);url.protocol=secure?'wss:':'ws:';
+    }catch{
+      $('mpOptions').open=true;return status('서버를 실행한 뒤 서버 주소에서 접속하세요.');
+    }
+    try{localStorage.setItem('apexline.nickname',name)}catch{}
+    disconnect();
+    initAudio();
+    let ws;
+    try{ws=socket=new WebSocket(url)}catch{return fail('서버 주소를 확인하세요.')}
+    $('mpConnect').disabled=true;status('서버에 연결 중…');
+    timeout=setTimeout(()=>fail('연결 시간이 초과되었습니다.'),10000);
+    ws.onopen=()=>{
+      if(socket!==ws)return;
+      send({type:joining?'join':'create',name,code,laps:S.laps,night:cfg.night,tyre:cfg.tyre});
+      const checkPing=()=>send({type:'ping',sent:performance.now()});
+      checkPing();pingTimer=setInterval(checkPing,5000);
+    };
+    ws.onmessage=e=>{
+      if(socket!==ws)return;
+      let data;
+      try{data=JSON.parse(e.data)}catch{return fail('서버 응답 형식이 올바르지 않습니다.')}
+      receive(data);
+    };
+    ws.onclose=()=>{
+      if(socket===ws)fail(room?'서버 연결이 끊겼습니다. 방에 다시 입장하세요.':'서버에 연결할 수 없습니다. 서버 실행 상태와 주소를 확인하세요.');
+    };
+  }
+  $('mpCreate').onclick=()=>setTab(false);
+  $('mpJoin').onclick=()=>setTab(true);
+  $('mpOpen').onclick=()=>openRoom();
+  $('mpForm').onsubmit=connect;
+  $('mpStart').onclick=()=>{send({type:'start'});$('mpStart').disabled=true};
+  $('mpClose').onclick=()=>dialog.close();
+  dialog.addEventListener('close',()=>{if(!field)disconnect()});
+  $('mpCopy').onclick=async()=>{
+    const code=room.code,site=new URL(endpoint);
+    const invite=['localhost','127.0.0.1','[::1]'].includes(site.hostname)?code:endpoint+'/#room='+code;
+    try{await navigator.clipboard.writeText(invite);status(invite===code?'방 코드를 복사했습니다.':'초대 링크를 복사했습니다.')}
+    catch{window.prompt('아래 내용을 복사하세요.',invite)}
+  };
+  $('mpServer').value=defaultServer;
+  try{$('mpName').value=localStorage.getItem('apexline.nickname')||''}catch{}
+  if(invited){joining=true;$('mpCode').value=invited[1].toUpperCase();openRoom()}
+  return {
+    get field(){return field},
+    get peers(){return peers||[]},
+    sync,transmit,result,
+    rematch(){send({type:'rematch'})},
+    leave(){disconnect();restore()}
+  };
+})();
+
 boot({});
 $('bootNote').hidden=true;
-window.__apex = { get software(){return software}, S, cfg, cars, me, keys, N, update, standings, progress,
+window.__apex = { get software(){return software}, S, cfg, cars, get me(){return me}, keys, N, update, standings, progress,
   trackHeadingErr: c => { const j = (c.idx + 6) % N; return wrapA(Math.atan2(TX[j], TZ[j]) - c.h); },
   vprof: c => { let v = 99; for (let k = 0; k < 160; k++) { const vc = Math.sqrt(LAT * 0.9 / Math.max(KAP[(c.idx + k) % N], 1e-5)); v = Math.min(v, Math.sqrt(vc * vc + 2 * BRAKE * 0.75 * k * DS)); } return v; } };
 }
